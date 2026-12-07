@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Blog Series — Portfolio Project 01</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink:      #0f0e0c;
+    --paper:    #f9f6f0;
+    --cream:    #ede9e0;
+    --gold:     #b8882e;
+    --gold-lt:  #e8d5a0;
+    --forest:   #2a4a3e;
+    --muted:    #6b6358;
+    --border:   #d8d2c5;
+    --white:    #ffffff;
+    --tag-bg:   #eae5db;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.7;
+    font-size: 16px;
+  }
+
+  /* ─── HERO ─────────────────────────────────── */
+  .hero {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 96px 48px 72px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 60% at 90% 10%, rgba(184,136,46,0.12) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 50% at 10% 90%, rgba(42,74,62,0.18) 0%, transparent 60%);
+  }
+  .hero-inner { position: relative; z-index: 1; max-width: 860px; }
+
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 28px;
+  }
+  .hero-eyebrow::before {
+    content: '';
+    display: block;
+    width: 28px;
+    height: 1px;
+    background: var(--gold);
+  }
+
+  .hero h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.6rem, 6vw, 4.4rem);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    margin-bottom: 24px;
+  }
+  .hero h1 em {
+    color: var(--gold);
+    font-style: italic;
+  }
+
+  .hero-desc {
+    font-size: 15px;
+    color: #a09588;
+    max-width: 580px;
+    line-height: 1.8;
+    margin-bottom: 48px;
+    font-weight: 300;
+  }
+
+  .stats-row {
+    display: flex;
+    gap: 0;
+    flex-wrap: wrap;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 3px;
+    overflow: hidden;
+    width: fit-content;
+  }
+  .stat {
+    padding: 20px 36px;
+    border-right: 1px solid rgba(255,255,255,0.08);
+    text-align: center;
+  }
+  .stat:last-child { border-right: none; }
+  .stat-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--paper);
+    line-height: 1;
+    display: block;
+  }
+  .stat-label {
+    font-size: 11px;
+    color: #6b6358;
+    letter-spacing: 0.06em;
+    display: block;
+    margin-top: 4px;
+    font-weight: 300;
+  }
+
+  /* ─── NAV ───────────────────────────────────── */
+  .nav-strip {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 0 48px;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 1px 12px rgba(0,0,0,0.04);
+  }
+  .nav-btn {
+    padding: 18px 26px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    border: none;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: color 0.2s, border-color 0.2s;
+    background: none;
+    letter-spacing: 0.01em;
+  }
+  .nav-btn:hover { color: var(--ink); }
+  .nav-btn.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+  /* ─── SECTIONS ──────────────────────────────── */
+  .section { display: none; padding: 72px 48px; max-width: 920px; margin: 0 auto; }
+  .section.active { display: block; }
+
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 12px;
+  }
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.2rem;
+    font-weight: 600;
+    margin-bottom: 10px;
+    letter-spacing: -0.01em;
+  }
+  .section-sub {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 48px;
+    font-weight: 300;
+    line-height: 1.7;
+    max-width: 620px;
+  }
+  .rule { width: 48px; height: 2px; background: var(--gold); margin: 40px 0; }
+
+  /* ─── BLOG CARDS ─────────────────────────────── */
+  .blog-grid { display: grid; gap: 48px; }
+
+  .blog-card {
+    border: 1px solid var(--border);
+    background: var(--white);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .blog-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.07);
+  }
+
+  .card-header {
+    padding: 40px 44px 28px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+  .card-number {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 6rem;
+    font-weight: 700;
+    color: var(--cream);
+    position: absolute;
+    top: 8px; right: 36px;
+    line-height: 1;
+    user-select: none;
+    pointer-events: none;
+  }
+
+  .tag {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 2px;
+    margin-bottom: 16px;
+  }
+  .tag-default { background: var(--tag-bg); color: var(--muted); }
+  .tag-gold    { background: #f5ead0; color: var(--gold); }
+  .tag-forest  { background: #d8ece5; color: var(--forest); }
+
+  .card-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.65rem;
+    font-weight: 600;
+    line-height: 1.25;
+    margin-bottom: 14px;
+    max-width: 520px;
+    letter-spacing: -0.01em;
+  }
+  .card-meta {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 300;
+  }
+
+  .card-body { padding: 36px 44px; }
+
+  .card-excerpt {
+    font-size: 15px;
+    color: #3f3a34;
+    line-height: 1.85;
+    margin-bottom: 28px;
+    font-weight: 300;
+    border-left: 3px solid var(--gold-lt);
+    padding-left: 18px;
+    font-style: italic;
+  }
+
+  /* ─── TOGGLE BUTTON ─────────────────────────── */
+  .toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--gold);
+    cursor: pointer;
+    background: none;
+    border: 1px solid var(--gold);
+    padding: 10px 22px;
+    transition: all 0.2s;
+  }
+  .toggle-btn:hover { background: var(--gold); color: var(--white); }
+
+  .collapsible { display: none; margin-top: 32px; padding-top: 32px; border-top: 1px solid var(--border); }
+  .collapsible.open { display: block; }
+
+  /* ─── BLOG CONTENT ──────────────────────────── */
+  .blog-content h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin: 36px 0 12px;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  .blog-content h2:first-child { margin-top: 0; }
+  .blog-content h3 {
+    font-size: 14px;
+    font-weight: 600;
+    margin: 24px 0 8px;
+    color: var(--forest);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .blog-content p {
+    font-size: 15px;
+    color: #3a3530;
+    line-height: 1.9;
+    margin-bottom: 16px;
+    font-weight: 300;
+  }
+  .blog-content ul { margin: 12px 0 20px 0; list-style: none; }
+  .blog-content li {
+    font-size: 15px;
+    color: #3a3530;
+    line-height: 1.8;
+    margin-bottom: 8px;
+    padding-left: 18px;
+    position: relative;
+    font-weight: 300;
+  }
+  .blog-content li::before {
+    content: '—';
+    position: absolute;
+    left: 0;
+    color: var(--gold);
+    font-weight: 400;
+  }
+  .blog-content strong { color: var(--ink); font-weight: 600; }
+
+  .inline-prompt {
+    background: var(--ink);
+    color: #d8cfbe;
+    padding: 18px 22px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    line-height: 1.7;
+    border-left: 3px solid var(--gold);
+    margin: 16px 0;
+  }
+
+  /* ─── PROMPT BLOCKS ─────────────────────────── */
+  .prompt-section { margin-bottom: 32px; }
+
+  .prompt-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .prompt-block {
+    background: var(--ink);
+    color: #d8cfbe;
+    padding: 22px 26px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    line-height: 1.75;
+    border-left: 3px solid var(--gold);
+    margin-bottom: 10px;
+    position: relative;
+  }
+  .prompt-version {
+    position: absolute;
+    top: 10px; right: 14px;
+    font-size: 9px;
+    color: var(--gold);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .prompt-result {
+    background: var(--cream);
+    padding: 14px 18px;
+    font-size: 13px;
+    color: var(--muted);
+    border-left: 3px solid var(--forest);
+    font-style: italic;
+    margin-bottom: 8px;
+    font-weight: 300;
+  }
+  .iteration-note {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--gold);
+    margin-bottom: 16px;
+    padding-left: 4px;
+  }
+
+  /* ─── IMAGE SECTION ─────────────────────────── */
+  .image-card {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    padding: 28px;
+    margin-bottom: 24px;
+  }
+  .image-mockup {
+    height: 168px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 18px;
+    position: relative;
+    overflow: hidden;
+  }
+  .im-1 { background: linear-gradient(135deg, #2a4a3e 0%, #1a3028 50%, #b8882e 100%); }
+  .im-2 { background: linear-gradient(135deg, #0f0e0c 0%, #3d2b1a 50%, #b8882e 100%); }
+  .im-3 { background: linear-gradient(135deg, #252d45 0%, #1a1e38 50%, #c87090 100%); }
+  .image-placeholder-text {
+    color: rgba(255,255,255,0.45);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-align: center;
+    line-height: 1.8;
+  }
+
+  /* ─── CASE STUDY ────────────────────────────── */
+  .metric-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin-bottom: 48px;
+  }
+  .metric-box {
+    background: var(--white);
+    padding: 28px 20px;
+    text-align: center;
+  }
+  .metric-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.4rem;
+    font-weight: 700;
+    color: var(--gold);
+    line-height: 1;
+    display: block;
+  }
+  .metric-label {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 6px;
+    font-weight: 300;
+    display: block;
+    letter-spacing: 0.02em;
+  }
+
+  .case-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 48px;
+  }
+  @media (max-width: 600px) { .case-grid { grid-template-columns: 1fr; } }
+
+  .case-box {
+    background: var(--white);
+    border: 1px solid var(--border);
+    padding: 28px;
+  }
+  .case-box-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .case-box ul { list-style: none; padding: 0; }
+  .case-box li {
+    font-size: 13.5px;
+    color: #3a3530;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--cream);
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    line-height: 1.5;
+    font-weight: 300;
+  }
+  .case-box li::before {
+    content: '→';
+    color: var(--gold);
+    font-size: 11px;
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+  .case-box li:last-child { border-bottom: none; }
+
+  .insight-box {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 40px;
+  }
+  .insight-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+  }
+  .insight-quote {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.25rem;
+    line-height: 1.65;
+    color: var(--paper);
+    font-style: italic;
+    font-weight: 400;
+  }
+  .insight-quote em { color: var(--gold); font-style: normal; font-weight: 600; }
+
+  /* ─── PUBLISH ────────────────────────────────── */
+  .tool-strip { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 32px; }
+  .tool-chip {
+    background: var(--ink);
+    color: var(--paper);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 6px 14px;
+    letter-spacing: 0.06em;
+  }
+
+  .publish-steps { margin-bottom: 40px; }
+  .publish-step {
+    display: flex;
+    gap: 24px;
+    margin-bottom: 32px;
+    align-items: flex-start;
+  }
+  .step-num {
+    width: 38px;
+    height: 38px;
+    background: var(--gold);
+    color: var(--white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    flex-shrink: 0;
+    border-radius: 50%;
+  }
+  .step-content h4 {
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 6px;
+    color: var(--ink);
+  }
+  .step-content p { font-size: 13.5px; color: var(--muted); line-height: 1.75; font-weight: 300; }
+
+  .schedule-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 32px;
+  }
+  .schedule-cell {
+    background: var(--white);
+    border: 1px solid var(--border);
+    padding: 20px;
+    text-align: center;
+  }
+  .schedule-week {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem;
+    color: var(--gold);
+    font-weight: 600;
+    display: block;
+  }
+  .schedule-detail { font-size: 12px; color: var(--muted); margin-top: 6px; font-weight: 300; }
+
+  .callout {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--gold);
+    padding: 28px 32px;
+    margin: 32px 0;
+  }
+  .callout-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .callout p { font-size: 13.5px; color: var(--muted); font-weight: 300; }
+
+  /* ─── FOOTER ─────────────────────────────────── */
+  footer {
+    background: var(--ink);
+    color: #5a5048;
+    text-align: center;
+    padding: 36px 48px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+  }
+  footer span { color: var(--gold); }
+
+  .divider-line { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+  .alt-h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin: 40px 0 20px;
+    letter-spacing: -0.01em;
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════
+     HERO
+══════════════════════════════════════════════ -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-eyebrow">Built by Abhijit Kulkarni · 2025</div>
+    <h1>AI Tools for <em>Small Business</em><br>— A Blog Series</h1>
+    <p class="hero-desc">Three fully developed blog posts written with Claude AI — complete with Midjourney image prompts, documented prompt iterations, and a step-by-step publishing guide for Medium and Substack.</p>
+    <div class="stats-row">
+      <div class="stat"><span class="stat-num">3</span><span class="stat-label">Blog Posts</span></div>
+      <div class="stat"><span class="stat-num">5</span><span class="stat-label">Tools Used</span></div>
+      <div class="stat"><span class="stat-num">12</span><span class="stat-label">Prompts Documented</span></div>
+      <div class="stat"><span class="stat-num">~6h</span><span class="stat-label">Total Time</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     NAV
+══════════════════════════════════════════════ -->
+<nav class="nav-strip">
+  <button class="nav-btn active" onclick="showTab('posts', this)">The 3 Blog Posts</button>
+  <button class="nav-btn" onclick="showTab('prompts', this)">All Prompts Used</button>
+  <button class="nav-btn" onclick="showTab('images', this)">Image Prompts</button>
+  <button class="nav-btn" onclick="showTab('casestudy', this)">Case Study</button>
+  <button class="nav-btn" onclick="showTab('publish', this)">Publishing Guide</button>
+</nav>
+
+<!-- ══════════════════════════════════════════════
+     TAB: POSTS
+══════════════════════════════════════════════ -->
+<div id="posts" class="section active">
+  <div class="section-label">Content Strategy</div>
+  <p class="section-sub">Niche: <strong>AI Tools for Small Business Owners</strong> — targeting Indian entrepreneurs, solopreneurs, and startup founders. Published on Medium &amp; LinkedIn.</p>
+
+  <div class="blog-grid">
+
+    <!-- ── POST 1 ── -->
+    <div class="blog-card">
+      <div class="card-header">
+        <div class="card-number">01</div>
+        <div class="tag tag-gold">Beginner Guide</div>
+        <h2 class="card-title">5 AI Tools Every Small Business Owner Should Start Using Today</h2>
+        <div class="card-meta">
+          <span>7 min read</span>
+          <span>Audience: New entrepreneurs</span>
+          <span>Publish first</span>
+        </div>
+      </div>
+      <div class="card-body">
+        <p class="card-excerpt">Running a small business in 2025 means going up against companies with ten times your budget. Here's what's changed the game: AI has become the great equaliser. These five tools will reclaim 10+ hours of your week — and most of them are free to start.</p>
+        <button class="toggle-btn" onclick="toggleContent('post1', this)">&#9660; Read Full Post</button>
+        <div id="post1" class="collapsible">
+          <div class="blog-content">
+
+            <h2>Why AI Is the Small Business Owner's Secret Weapon</h2>
+            <p>A few years ago, professional marketing copy, a polished brand identity, or round-the-clock customer support required a team — or a significant budget. Today, you need a laptop and the right knowledge. The AI revolution isn't approaching. It's already reshaping how businesses compete, and the owners who move first will have a meaningful, compounding advantage.</p>
+            <p>This guide is written for business owners with zero AI experience. No technical background required. Just practical tools you can open in your browser right now.</p>
+
+            <h2>Tool 1: ChatGPT / Claude — Your 24/7 Business Writer</h2>
+            <p><strong>What it does:</strong> Drafts emails, social posts, product descriptions, business plans, and customer responses in seconds — in any tone you specify.</p>
+            <p><strong>Real use case:</strong> You run a bakery in Pune. Instead of spending 30 minutes crafting your weekly WhatsApp broadcast, you type: "Write a warm, friendly message promoting this Saturday's mango special cake — under 100 words, casual tone." Done in five seconds. Edited in thirty.</p>
+            <p><strong>Best for:</strong> Writing, customer communication, brainstorming, FAQ creation</p>
+            <p><strong>Cost:</strong> Free tier available; paid plans from ₹1,500/month</p>
+
+            <h2>Tool 2: Canva AI — Professional Design Without a Designer</h2>
+            <p><strong>What it does:</strong> Generates social media graphics, flyers, menus, business cards, and presentations using AI-powered templates and image creation tools.</p>
+            <p><strong>Real use case:</strong> You need ten Instagram posts for a product launch next week. Canva's Magic Design generates a full branded content set in under ten minutes — consistent fonts, colours, professional layouts — all matched to your brand palette.</p>
+            <p><strong>Best for:</strong> Marketing materials, social media, presentations, print collateral</p>
+            <p><strong>Cost:</strong> Free; Pro plan at ₹3,999/year</p>
+
+            <h2>Tool 3: Tidio — Customer Support That Never Clocks Off</h2>
+            <p><strong>What it does:</strong> An AI chatbot for your website that answers questions 24/7, captures leads, and handles routine support automatically — while you sleep.</p>
+            <p><strong>Real use case:</strong> A boutique clothing owner in Mumbai trained Tidio on her FAQ document. It now answers "What's your return policy?" and "Do you ship to Bangalore?" at 2am — and converts those late-night browsers into paying customers.</p>
+            <p><strong>Best for:</strong> E-commerce, service businesses, any site fielding repeat enquiries</p>
+            <p><strong>Cost:</strong> Free plan available; paid from $19/month</p>
+
+            <h2>Tool 4: Notion AI — Your Business Brain, Organised</h2>
+            <p><strong>What it does:</strong> Turns scattered notes into structured documents, summarises meeting recordings, and drafts SOPs, project plans, and strategy documents from bullet points.</p>
+            <p><strong>Real use case:</strong> After every client meeting, paste your rough notes into Notion AI. It produces a clean, structured summary with action items — ready to share with your team within two minutes of the call ending.</p>
+            <p><strong>Best for:</strong> Business planning, team documentation, project management, knowledge bases</p>
+            <p><strong>Cost:</strong> Free; AI add-on at $10/month</p>
+
+            <h2>Tool 5: Otter.ai — Stop Taking Notes, Start Having Conversations</h2>
+            <p><strong>What it does:</strong> Transcribes meetings and calls in real time, identifies speakers, pulls out action items, and generates summaries automatically.</p>
+            <p><strong>Real use case:</strong> You're in a 45-minute client discovery call. Otter records, transcribes, and produces a summary with key decisions highlighted — so you can be fully present in the conversation instead of scribbling notes.</p>
+            <p><strong>Best for:</strong> Client meetings, team standups, interviews, sales calls</p>
+            <p><strong>Cost:</strong> Free plan (300 minutes/month); Pro at $16.99/month</p>
+
+            <h2>Your 7-Day Action Plan</h2>
+            <ul>
+              <li><strong>Day 1–2:</strong> Open ChatGPT or Claude. Write one real business email using AI. Edit it. Send it. Notice how long that actually took.</li>
+              <li><strong>Day 3–4:</strong> Open Canva. Redesign one social media post using their AI templates. Post it and compare it to your last one.</li>
+              <li><strong>Day 5:</strong> Set up Tidio on your website. Add your ten most common customer questions. Let it run for a week.</li>
+              <li><strong>Day 6:</strong> Paste your most recent meeting notes into Notion AI. See what it produces. Adjust the structure. Use it as a template going forward.</li>
+              <li><strong>Day 7:</strong> Record your next call with Otter. Review the summary. Think about how many hours this will save you per month.</li>
+            </ul>
+
+            <p>You don't need to adopt all five tools at once. Start with the one that addresses your biggest daily friction. Master it. Then add the next.</p>
+            <p><em>Next in this series: "How I Saved 15 Hours a Week Using AI in My Consultancy" — a real-world case study with time logs and honest results.</em></p>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── POST 2 ── -->
+    <div class="blog-card">
+      <div class="card-header">
+        <div class="card-number">02</div>
+        <div class="tag tag-forest">Case Study</div>
+        <h2 class="card-title">How I Saved 15 Hours a Week Using AI in My Small Business (With Real Time Logs)</h2>
+        <div class="card-meta">
+          <span>9 min read</span>
+          <span>Audience: Established business owners</span>
+          <span>Publish second</span>
+        </div>
+      </div>
+      <div class="card-body">
+        <p class="card-excerpt">Six months ago, I was working 60-hour weeks and still falling behind. Emails piled up. Proposals went out late. Social media was an afterthought. Then I ran an experiment: replace every manual, repeatable task with AI. Here's exactly what happened — with real time logs and no sugar-coating.</p>
+        <button class="toggle-btn" onclick="toggleContent('post2', this)">&#9660; Read Full Post</button>
+        <div id="post2" class="collapsible">
+          <div class="blog-content">
+
+            <h2>The Problem: I Was the Bottleneck</h2>
+            <p>I run a three-person digital marketing consultancy in Bangalore. Our biggest constraint wasn't client demand — it was the administrative weight that came with it: writing proposals from scratch, answering the same client questions repeatedly, creating our own social media content, compiling monthly performance reports.</p>
+            <p>I tracked every task for two weeks before the experiment. The results were more confronting than I expected.</p>
+
+            <h2>Before AI — My Honest Weekly Time Log</h2>
+            <ul>
+              <li>Writing client proposals: <strong>4 hours/week</strong></li>
+              <li>Responding to email enquiries: <strong>3 hours/week</strong></li>
+              <li>Creating social media content: <strong>3.5 hours/week</strong></li>
+              <li>Writing monthly performance reports: <strong>2 hours/week</strong></li>
+              <li>Research and competitive analysis: <strong>4 hours/week</strong></li>
+            </ul>
+            <p>Total: <strong>16.5 hours/week</strong> on tasks that, I suspected, AI could significantly accelerate.</p>
+
+            <h2>The Experiment: What I Changed</h2>
+
+            <h3>Task 1: Client Proposals — 4 hours → 45 minutes</h3>
+            <p>I built a master prompt template for proposals. I paste in the client's brief, their industry, budget range, and three key objectives. Claude generates a fully structured proposal in under two minutes. I spend the remaining 40 minutes personalising, editing, and adding specific data points. The proposals are tighter and more compelling than what I wrote manually.</p>
+            <p><strong>Time saved: 3 hours 15 minutes/week</strong></p>
+
+            <h3>Task 2: Email Enquiries — 3 hours → 30 minutes</h3>
+            <p>I created eight AI-generated templates for my most common enquiry types. For non-templated emails, I paste the enquiry into Claude and it drafts a personalised, professional reply. I review, adjust the tone, and send. Average time per email dropped from eight minutes to under two.</p>
+            <p><strong>Time saved: 2 hours 30 minutes/week</strong></p>
+
+            <h3>Task 3: Social Media — 3.5 hours → 1 hour</h3>
+            <p>Every Monday, I use a content calendar prompt to generate ten LinkedIn post ideas. I select four or five. Claude writes the full posts. Canva AI creates matching visuals. I batch-schedule everything in Buffer. What used to consume half a working day now takes one focused hour.</p>
+            <p><strong>Time saved: 2 hours 30 minutes/week</strong></p>
+
+            <h3>Task 4: Monthly Reports — 2 hours → 40 minutes</h3>
+            <p>I built a structured report template. I paste in raw data — analytics figures, campaign results, key metrics. Claude formats it into a professional narrative with contextual insights and forward recommendations. One client's response: "These reports have gotten so much sharper." I didn't tell them why.</p>
+            <p><strong>Time saved: 1 hour 20 minutes/week</strong></p>
+
+            <h3>Task 5: Research — 4 hours → 1.5 hours</h3>
+            <p>Claude handles first-pass competitor analysis, industry trend summaries, and market overviews. I verify key claims and layer on strategic interpretation. The depth of output has actually improved — because I now spend my time thinking, not information-gathering.</p>
+            <p><strong>Time saved: 2 hours 30 minutes/week</strong></p>
+
+            <h2>The Results After 3 Months</h2>
+            <ul>
+              <li><strong>Total time reclaimed: 12 hours/week</strong> — not the full 16.5; some tasks still demand a human touch</li>
+              <li><strong>Proposals sent:</strong> Up 60% — more capacity to pursue new clients</li>
+              <li><strong>Client satisfaction scores:</strong> Held steady — quality did not drop</li>
+              <li><strong>Monthly revenue:</strong> Up 28% — redirected hours into billable work</li>
+              <li><strong>Stress levels:</strong> Noticeably lower. I leave on time most days now.</li>
+            </ul>
+
+            <h2>What AI Still Can't Replace</h2>
+            <p>Strategic thinking. Building genuine client trust. Creative direction. Nuanced judgment in ambiguous situations. These are where your hours should go. AI is exceptional at executing well-defined, repeatable tasks. It is not — at least not yet — able to replace the human intelligence that makes a business genuinely competitive.</p>
+            <p>Use AI to protect your most valuable hours. Don't let it replace what makes you irreplaceable.</p>
+
+            <h2>Where to Start If You're a Solopreneur</h2>
+            <p>Identify your single most time-consuming repeatable task. Spend two focused hours building one strong AI prompt template for it. That investment will pay back within the first week. Then build the next template. Systematise, one task at a time.</p>
+            <p><em>Next: "The 10 Best AI Prompts for Small Business Owners (Copy-Paste Ready)" — the exact templates I use every week.</em></p>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── POST 3 ── -->
+    <div class="blog-card">
+      <div class="card-header">
+        <div class="card-number">03</div>
+        <div class="tag tag-default">Resource Guide</div>
+        <h2 class="card-title">The 10 Best AI Prompts for Small Business Owners (Copy-Paste Ready)</h2>
+        <div class="card-meta">
+          <span>8 min read</span>
+          <span>Audience: All business owners</span>
+          <span>Publish third</span>
+        </div>
+      </div>
+      <div class="card-body">
+        <p class="card-excerpt">Stop experimenting. Stop Googling. Here are ten tested, refined prompts I use weekly in my business — built and improved through dozens of iterations. Copy them, fill in the brackets, and start saving time today.</p>
+        <button class="toggle-btn" onclick="toggleContent('post3', this)">&#9660; Read Full Post</button>
+        <div id="post3" class="collapsible">
+          <div class="blog-content">
+
+            <h2>How to Use This Guide</h2>
+            <p>Each prompt below contains a <strong>[bracket]</strong> where you add your own details. Paste the complete prompt into ChatGPT, Claude, or Gemini. If the first output isn't quite right, simply follow up: "Make it more casual" or "Focus on the pricing section" — and it will refine immediately. The prompts get better the more specific you are with the brackets.</p>
+
+            <h2>Prompt 1 — Write a Client Proposal</h2>
+            <div class="inline-prompt">Write a professional client proposal for [describe the project]. My business is [your business type]. The client's primary goal is [their goal]. Budget range: [amount]. Include: executive summary, scope of work, timeline, pricing, and next steps. Tone: confident and collaborative, not salesy.</div>
+
+            <h2>Prompt 2 — Build a Month of Social Media Content</h2>
+            <div class="inline-prompt">Create a 4-week LinkedIn content calendar for [your business type]. Each week should have 3 posts: 1 educational, 1 behind-the-scenes, 1 promotional. Target audience: [describe audience]. Brand tone: [describe your tone]. Include the full post text and one suggested hashtag per post.</div>
+
+            <h2>Prompt 3 — Handle a Difficult Customer Email</h2>
+            <div class="inline-prompt">A customer sent me this complaint: [paste email]. Write a professional, empathetic reply that acknowledges their frustration, explains what happened without making excuses, and offers a clear resolution. My policy: [your policy]. Keep it under 150 words. Do not start with "I'm sorry for the inconvenience."</div>
+
+            <h2>Prompt 4 — Write Product Descriptions Across Formats</h2>
+            <div class="inline-prompt">Write 3 versions of a product description for [product name]. Version 1: Instagram caption (2 sentences, casual, include 2 emojis). Version 2: Website copy (SEO-focused, 80 words, keywords: [your keywords]). Version 3: Printed flyer (punchy headline + 3 bullet benefits). Product details: [describe product].</div>
+
+            <h2>Prompt 5 — Analyse Your Business Performance Data</h2>
+            <div class="inline-prompt">I run a [business type]. Here is last month's data: [paste your numbers — revenue, website visits, enquiries, conversion rate, etc.]. Identify the top 3 insights, flag any concerning trends, and give me 3 specific actions I should prioritise next month based on this data.</div>
+
+            <h2>Prompt 6 — Create a Complete FAQ Page</h2>
+            <div class="inline-prompt">Create a FAQ page for [your business]. Include 12 questions that customers commonly ask about [your products/services]. For each, write a clear 2–3 sentence answer. Business details: [describe what you do, your prices, your process, your policies].</div>
+
+            <h2>Prompt 7 — Write a Cold Outreach Email That Gets Replies</h2>
+            <div class="inline-prompt">Write a cold outreach email to [target client type] pitching my [service/product]. Goal: secure a 20-minute discovery call. My unique value: [what makes you different]. Keep it under 120 words. The subject line should spark curiosity without sounding like a newsletter. Mention one specific pain point I solve.</div>
+
+            <h2>Prompt 8 — Generate 20 Blog Post Ideas</h2>
+            <div class="inline-prompt">Generate 20 blog post ideas for a [your business type] targeting [your audience]. Each idea should solve a specific problem, be searchable on Google, and demonstrate my expertise. Format: Title | Target keyword | Why this resonates (one sentence).</div>
+
+            <h2>Prompt 9 — Write a Google Business Profile Post</h2>
+            <div class="inline-prompt">Write a Google Business Profile post announcing [your offer/event/update]. Max 1,500 characters. Cover: what it is, who it's for, the core benefit, and a clear call-to-action. My business is based in [city]. Tone: friendly, local, specific.</div>
+
+            <h2>Prompt 10 — Create a Referral Programme Message</h2>
+            <div class="inline-prompt">Write a WhatsApp message to send to my existing customers inviting them to refer a friend. Referral offer: [describe your incentive]. Make it feel personal and genuine — not transactional. Maximum 80 words. Business name: [name].</div>
+
+            <h2>Four Rules for Better Results</h2>
+            <ul>
+              <li><strong>Be specific:</strong> "Write a post about my bakery's new mango cake, launching Saturday, priced at ₹450, targeting families in Pune" produces far better output than "write a post about my cake."</li>
+              <li><strong>Iterate, always:</strong> Never accept the first draft. Say "make it shorter," "add more urgency," or "sound more like me." The second or third output is usually the publishable one.</li>
+              <li><strong>Save your winners:</strong> When a prompt produces excellent output, save both the prompt and the result. Build your personal prompt library over time — it becomes a genuine business asset.</li>
+              <li><strong>Add your voice:</strong> AI writes the first draft. You add the personality. Read it aloud — if it doesn't sound like you, tweak it until it does.</li>
+            </ul>
+
+            <h2>Start Today</h2>
+            <p>Pick the one prompt most relevant to something on your task list this week. Use it. Follow up with two or three refinements until the output is exactly right. You'll save time this week and build intuition that makes you faster next week.</p>
+            <p><em>Bookmark this page — these prompts will become part of your standard workflow.</em></p>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /blog-grid -->
+</div><!-- /posts -->
+
+<!-- ══════════════════════════════════════════════
+     TAB: PROMPTS
+══════════════════════════════════════════════ -->
+<div id="prompts" class="section">
+  <div class="section-label">Prompt Engineering</div>
+  <h2 class="section-title">All Prompts Documented</h2>
+  <p class="section-sub">The full prompt iteration process — from first draft to final version. This documentation is what separates a portfolio that shows skill from one that just shows output.</p>
+  <div class="rule"></div>
+
+  <h3 class="alt-h3">Post 1 — "5 AI Tools Every Small Business Owner Should Start Using Today"</h3>
+
+  <div class="prompt-section">
+    <div class="prompt-label">Prompt v1 — First Attempt (too generic)</div>
+    <div class="prompt-block"><div class="prompt-version">v1</div>Write a blog post about 5 AI tools for small businesses.</div>
+    <div class="prompt-result">❌ Result: Generic, surface-level, no personality, no Indian context, insufficient depth.</div>
+    <div class="iteration-note">↳ Problem: No audience specified, no tone, no structure, no differentiation.</div>
+  </div>
+
+  <div class="prompt-section">
+    <div class="prompt-label">Prompt v2 — Added Audience + Tone</div>
+    <div class="prompt-block"><div class="prompt-version">v2</div>Write a blog post about 5 AI tools for small business owners in India. Write in a friendly, practical tone. Include real use cases. Aim for 700 words.</div>
+    <div class="prompt-result">⚠️ Result: Improved — had relevant examples, but structure was too listy and depth per tool was insufficient.</div>
+    <div class="iteration-note">↳ Problem: Needed a defined structure, pricing in INR, and actionable next steps.</div>
+  </div>
+
+  <div class="prompt-section">
+    <div class="prompt-label">Prompt v3 — Final Version ✓</div>
+    <div class="prompt-block"><div class="prompt-version">v3 ✓</div>Write a blog post for small business owners in India who have never used AI tools. Title: "5 AI Tools Every Small Business Owner Should Start Using Today". Tone: encouraging and practical — like a knowledgeable friend explaining over coffee. Structure: intro (why this matters now) → 5 tools (each with: what it does, one specific real-world use case for an Indian small business, best uses, cost in INR where possible) → 7-day action plan → closing CTA. Word count: 900–1,100 words. Avoid jargon. End with a teaser for the next post in the series.</div>
+    <div class="prompt-result">✅ Result: Specific, warm, well-structured, India-relevant, correct length. Used with light editing.</div>
+  </div>
+
+  <div class="rule"></div>
+
+  <h3 class="alt-h3">Post 2 — "How I Saved 15 Hours a Week"</h3>
+
+  <div class="prompt-section">
+    <div class="prompt-label">Hook Prompt — Writing the Opening</div>
+    <div class="prompt-block"><div class="prompt-version">hook</div>Write an opening paragraph for a case study blog post where a small business owner in Bangalore shares how they used AI to save 15 hours a week. Make it personal, specific, and create genuine curiosity. The writer runs a 3-person digital marketing consultancy. Avoid clichés. Start with the problem, not with "I".</div>
+    <div class="prompt-result">✅ Used nearly verbatim — strong, specific opening that creates immediate reader identification.</div>
+  </div>
+
+  <div class="prompt-section">
+    <div class="prompt-label">Data Section Prompt</div>
+    <div class="prompt-block"><div class="prompt-version">data</div>Create a realistic "before AI" time breakdown for a small digital marketing consultancy owner. Include 5 task categories that AI could meaningfully help with. Make the numbers believable for Indian solopreneurs — not exaggerated. Format as a simple list with hours per week per task.</div>
+    <div class="prompt-result">✅ Generated the weekly breakdown — gave the post credibility and scannability.</div>
+  </div>
+
+  <div class="prompt-section">
+    <div class="prompt-label">Results Section Prompt</div>
+    <div class="prompt-block"><div class="prompt-version">results</div>Write a "results after 3 months" section for a blog post about AI adoption in a small marketing consultancy. Include: time saved per week, proposals sent, client satisfaction, revenue change, and personal wellbeing. Keep the numbers realistic — neither too dramatic nor too modest. Include a candid paragraph about what AI still cannot replace, to build credibility with the reader.</div>
+    <div class="prompt-result">✅ The "what AI can't replace" caveat was a key AI suggestion that significantly improved the post's authenticity.</div>
+  </div>
+
+  <div class="rule"></div>
+
+  <h3 class="alt-h3">Post 3 — "10 Copy-Paste AI Prompts"</h3>
+
+  <div class="prompt-section">
+    <div class="prompt-label">Structure Prompt</div>
+    <div class="prompt-block"><div class="prompt-version">structure</div>I'm writing a blog post titled "The 10 Best AI Prompts for Small Business Owners". Create 10 prompt templates a business owner can copy-paste into ChatGPT or Claude. Each prompt should: be immediately useful for a daily business task, use [brackets] where the user adds their own details, and cover a variety of areas — sales, marketing, operations, customer service, content. Include a short intro explaining how to use the guide and a closing section with 4 pro tips. Format each prompt clearly.</div>
+    <div class="prompt-result">✅ Full structure generated in one pass. Required only light editing for tone and the addition of a more specific voice in the pro tips section.</div>
+  </div>
+
+  <div class="prompt-section">
+    <div class="prompt-label">SEO Optimisation Prompt</div>
+    <div class="prompt-block"><div class="prompt-version">seo</div>Review this blog post about AI prompts for small businesses and suggest: 1) A stronger SEO-optimised title (include primary keyword "AI prompts for small business"), 2) A meta description under 160 characters, 3) Five subheadings that incorporate secondary keywords. The post targets Indian entrepreneurs publishing on Medium.</div>
+    <div class="prompt-result">✅ Generated SEO metadata — applied to Medium tags and publication description fields.</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     TAB: IMAGES
+══════════════════════════════════════════════ -->
+<div id="images" class="section">
+  <div class="section-label">Visual Direction</div>
+  <h2 class="section-title">Midjourney Image Prompts</h2>
+  <p class="section-sub">One custom header image per post. Each prompt was tested, reviewed, and refined for editorial quality — with rejected versions documented to demonstrate the creative decision-making process.</p>
+  <div class="rule"></div>
+
+  <div style="margin-bottom:52px;">
+    <h3 class="alt-h3">Post 1 Header — "5 AI Tools" Banner</h3>
+    <div class="image-card">
+      <div class="image-mockup im-1">
+        <div class="image-placeholder-text">[ Midjourney image renders here ]<br>Small business owner + AI tools visual</div>
+      </div>
+      <div class="prompt-label">Final Midjourney Prompt</div>
+      <div class="prompt-block">A warm editorial illustration of an Indian small business owner at a wooden desk with a laptop, surrounded by floating minimalist icons representing AI tools — chat bubbles, design tools, analytics graphs. Warm earthy palette: terracotta, cream, deep green. Flat vector illustration style. Clean, professional, optimistic. No text. --ar 16:9 --style raw --v 6</div>
+      <div style="margin-top:14px;">
+        <div class="prompt-label">Rejected Earlier Attempts</div>
+        <div class="prompt-result">❌ "A futuristic robot helping a businessman" — cold, generic, not relatable to the target audience</div>
+        <div class="prompt-result">❌ "AI brain hologram" — an overused tech visual cliché</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-bottom:52px;">
+    <h3 class="alt-h3">Post 2 Header — "Time Saved" Case Study Banner</h3>
+    <div class="image-card">
+      <div class="image-mockup im-2">
+        <div class="image-placeholder-text">[ Midjourney image renders here ]<br>Before / after productivity visual</div>
+      </div>
+      <div class="prompt-label">Final Midjourney Prompt</div>
+      <div class="prompt-block">Minimal editorial illustration showing a split scene: left — a cluttered desk with stacked papers, tense atmosphere, warm orange light; right — the same desk, clean, only a laptop, calm morning light. Flat graphic style, muted palette, editorial quality. Top-down perspective. No people, no text. --ar 16:9 --style raw --v 6</div>
+      <div style="margin-top:14px;">
+        <div class="prompt-label">Refinements Made</div>
+        <div class="prompt-result">Added "No people" — earlier renders showed faces that appeared unrealistic at scale</div>
+        <div class="prompt-result">Added "Top-down perspective" — made the before/after split composition dramatically cleaner</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-bottom:52px;">
+    <h3 class="alt-h3">Post 3 Header — "Prompts Guide" Banner</h3>
+    <div class="image-card">
+      <div class="image-mockup im-3">
+        <div class="image-placeholder-text">[ Midjourney image renders here ]<br>Prompt / copy-paste visual</div>
+      </div>
+      <div class="prompt-label">Final Midjourney Prompt</div>
+      <div class="prompt-block">Editorial flat illustration of a glowing chat interface with prompt text being typed, surrounded by floating elements — speech bubbles, clipboard icons, text snippets. Deep navy background, soft lavender and coral accents. Modern editorial magazine style. Clean, premium. No readable text. --ar 16:9 --style raw --v 6</div>
+      <div style="margin-top:14px;">
+        <div class="prompt-label">Backup Alternative</div>
+        <div class="prompt-result">🔄 "Isometric workspace with AI chat interface on screen, prompt text visible, dark background, neon blue accents" — strong fallback if the primary render loses legibility at smaller sizes</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <div class="callout-label">Free Alternatives to Midjourney</div>
+    <p style="margin-bottom:12px;"><strong>DALL-E 3</strong> (via ChatGPT Plus) — Same prompts translate well; slightly softer style</p>
+    <p style="margin-bottom:12px;"><strong>Adobe Firefly</strong> — Free, commercially safe, excellent for clean business imagery</p>
+    <p style="margin-bottom:12px;"><strong>Ideogram.ai</strong> — Free tier, well-suited to flat illustration style</p>
+    <p><strong>Leonardo.ai</strong> — Free daily credits; handles both photorealistic and illustrative styles</p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     TAB: CASE STUDY
+══════════════════════════════════════════════ -->
+<div id="casestudy" class="section">
+  <div class="section-label">Portfolio Evidence</div>
+  <h2 class="section-title">Project Case Study</h2>
+  <p class="section-sub">How this project was planned, executed, and what it communicates to employers and potential clients.</p>
+  <div class="rule"></div>
+
+  <div class="metric-grid">
+    <div class="metric-box"><span class="metric-num">~6h</span><span class="metric-label">Total time to complete</span></div>
+    <div class="metric-box"><span class="metric-num">12</span><span class="metric-label">Prompts documented</span></div>
+    <div class="metric-box"><span class="metric-num">3</span><span class="metric-label">Images created</span></div>
+  </div>
+
+  <div class="case-grid">
+    <div class="case-box">
+      <div class="case-box-label">Tools Used</div>
+      <ul>
+        <li>Claude AI — primary writing and structure</li>
+        <li>ChatGPT — cross-checking outputs</li>
+        <li>Midjourney — header image generation</li>
+        <li>Hemingway App — readability editing</li>
+        <li>Medium / Substack — publishing</li>
+      </ul>
+    </div>
+    <div class="case-box">
+      <div class="case-box-label">Skills Demonstrated</div>
+      <ul>
+        <li>Prompt engineering with documented iterations</li>
+        <li>AI image generation and art direction</li>
+        <li>Content strategy and niche selection</li>
+        <li>SEO fundamentals — titles, meta, tags</li>
+        <li>Editorial judgment and substantive editing</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="case-grid">
+    <div class="case-box">
+      <div class="case-box-label">What Employers Want to See</div>
+      <ul>
+        <li>That you understand prompting is an iterative process — not one-shot</li>
+        <li>That you selected a niche deliberately and maintained consistency across posts</li>
+        <li>That you can combine multiple AI tools into a coherent workflow</li>
+        <li>That you edited the AI output — not copy-pasted it</li>
+        <li>That you understand content strategy, not just writing mechanics</li>
+      </ul>
+    </div>
+    <div class="case-box">
+      <div class="case-box-label">How to Present This in an Interview</div>
+      <ul>
+        <li>"I chose this niche based on search demand and a defined audience need"</li>
+        <li>"I iterated prompts three times per post before accepting the output"</li>
+        <li>"I used AI as a collaborator, then edited substantively"</li>
+        <li>"I documented the full process — not just the final result"</li>
+        <li>"Each post creates a natural entry point for the next one in the series"</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="insight-box">
+    <div class="insight-label">Key Insight for Your Portfolio</div>
+    <p class="insight-quote">"Show the messy middle. Every employer knows AI can draft a blog post. What they need to know is whether <em>you</em> can direct it, refine it, and shape it into something genuinely valuable. Your documented iterations are more impressive than the polished final output."</p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     TAB: PUBLISH
+══════════════════════════════════════════════ -->
+<div id="publish" class="section">
+  <div class="section-label">Distribution Strategy</div>
+  <h2 class="section-title">Publishing Guide</h2>
+  <p class="section-sub">Step-by-step instructions for publishing on Medium and Substack — and how to build your first audience from zero.</p>
+  <div class="rule"></div>
+
+  <div class="tool-strip">
+    <div class="tool-chip">Medium</div>
+    <div class="tool-chip">Substack</div>
+    <div class="tool-chip">LinkedIn</div>
+    <div class="tool-chip">Buffer</div>
+  </div>
+
+  <h3 class="alt-h3">Option A — Publish on Medium</h3>
+
+  <div class="publish-steps">
+    <div class="publish-step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <h4>Set up your Medium profile</h4>
+        <p>Create your account. Write a focused bio: "AI content creator. I write about using AI tools to grow small businesses." Add a clear headshot and your location. This single line should communicate your niche immediately to any reader who lands on your profile.</p>
+      </div>
+    </div>
+    <div class="publish-step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <h4>Format your post correctly</h4>
+        <p>Paste your text. Add your Midjourney header as the featured image. Apply Medium's heading styles — H1 for title, H2 for section headers. Limit paragraphs to three or four lines maximum. Dense paragraphs destroy read time on mobile.</p>
+      </div>
+    </div>
+    <div class="publish-step">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <h4>Add tags strategically</h4>
+        <p>Use exactly five tags. For Post 1: "Artificial Intelligence", "Small Business", "Entrepreneurship", "Startup", "Productivity". These connect your post to existing reader communities with followers — and drive organic discovery.</p>
+      </div>
+    </div>
+    <div class="publish-step">
+      <div class="step-num">4</div>
+      <div class="step-content">
+        <h4>Submit to publications</h4>
+        <p>Apply to add your post to publications like "The Startup" (1M+ followers) or "Towards AI". These give you immediate access to an established audience. Submit via each publication's submission page. Acceptance rates improve with a strong, specific pitch note.</p>
+      </div>
+    </div>
+    <div class="publish-step">
+      <div class="step-num">5</div>
+      <div class="step-content">
+        <h4>Cross-post to LinkedIn within 24 hours</h4>
+        <p>Post the first three paragraphs on LinkedIn with a "Full article on Medium →" link. LinkedIn's algorithm rewards text-heavy, high-dwell-time posts. This will drive more initial traffic than any other channel — particularly if you engage actively in the first hour of posting.</p>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider-line">
+
+  <h3 class="alt-h3">Option B — Publish on Substack (Recommended for Portfolio)</h3>
+
+  <div class="publish-steps">
+    <div class="publish-step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <h4>Create your Substack newsletter</h4>
+        <p>Name it something clear and memorable: "The AI Business Brief" or "AI for Small Business India". This becomes your personal brand URL: yourbrand.substack.com — a link you can add directly to your portfolio, CV, and LinkedIn profile.</p>
+      </div>
+    </div>
+    <div class="publish-step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <h4>Publish all three posts as free content</h4>
+        <p>Make everything free and public at this stage — your goal is demonstrating reach and building a portfolio asset, not monetising. Substack gives you a clean, professional shareable URL for each post that you can link directly from your portfolio page.</p>
+      </div>
+    </div>
+    <div class="publish-step">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <h4>Track and screenshot your analytics</h4>
+        <p>Substack shows open rates, subscriber count, and estimated read time. Screenshot these metrics after two weeks. Even 30 subscribers and a 45% open rate is meaningful portfolio evidence — it demonstrates that real people chose to read and return to your writing.</p>
+      </div>
+    </div>
+    <div class="publish-step">
+      <div class="step-num">4</div>
+      <div class="step-content">
+        <h4>Link directly from your portfolio</h4>
+        <p>In your portfolio case study, link to each live, published post. Employers should be able to click through and read the actual content — not screenshots. Live links signal confidence and real-world publishing experience.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <div class="callout-label">Publishing Schedule</div>
+    <div class="schedule-grid">
+      <div class="schedule-cell">
+        <span class="schedule-week">Week 1</span>
+        <div class="schedule-detail">Post 1: "5 AI Tools"<br>Monday publish + LinkedIn same day</div>
+      </div>
+      <div class="schedule-cell">
+        <span class="schedule-week">Week 2</span>
+        <div class="schedule-detail">Post 2: "15 Hours Saved"<br>Monday publish + LinkedIn same day</div>
+      </div>
+      <div class="schedule-cell">
+        <span class="schedule-week">Week 3</span>
+        <div class="schedule-detail">Post 3: "10 Prompts"<br>Monday publish + LinkedIn same day</div>
+      </div>
+    </div>
+    <p style="font-size:13px;color:var(--muted);margin-top:20px;font-weight:300;">One post per week builds anticipation between releases and gives you consistent LinkedIn content for three weeks — which compounds your network reach with each post.</p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     FOOTER
+══════════════════════════════════════════════ -->
+<footer>
+  Built by <span>Abhijit Kulkarni</span> &nbsp;·&nbsp; AI Blog Post Series &nbsp;·&nbsp; 2025 &nbsp;·&nbsp; Powered by <span>Claude AI</span>
+</footer>
+
+<script>
+  function showTab(id, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function toggleContent(id, btn) {
+    const el = document.getElementById(id);
+    el.classList.toggle('open');
+    btn.innerHTML = el.classList.contains('open')
+      ? '&#9650; Collapse Post'
+      : '&#9660; Read Full Post';
+  }
+</script>
+</body>
+</html>

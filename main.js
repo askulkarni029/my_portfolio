@@ -184,6 +184,13 @@ const fallbackProjects = [
     videoUrl: 'media/n8n-ai-news-agent-demo.mp4',
     githubUrl: 'https://github.com/askulkarni029/AI-News-Agent-n8n',
   },
+  {
+    emoji: '✍️',
+    title: 'AI Blog Series — "AI Tools for Small Business"',
+    description: 'A 3-part blog series written with Claude AI for small business owners and entrepreneurs, covering practical AI tools, a real-world time-savings case study, and 10 copy-paste prompt templates. The project showcases the full content workflow — documented prompt iterations from first draft to final version, Midjourney image prompts (including rejected attempts), and a step-by-step publishing guide for Medium and Substack.',
+    tags: ['Claude AI', 'Prompt Engineering', 'Content Strategy', 'Midjourney', 'SEO'],
+    liveUrl: 'https://askulkarni029.github.io/my_portfolio/projects/ai-blog-portfolio-series.html',
+  },
 ];
 
 // Network blips on static hosting can cause an <img>/<video> request to
